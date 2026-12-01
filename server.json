@@ -4,8 +4,9 @@
   "title": "traceroot docs",
   "description": "Search and read the traceroot documentation: setup guides, SDK and CLI reference, and API reference.",
   "repository": {
-    "url": "https://github.com/traceroot-ai/traceroot-skills",
-    "source": "github"
+    "url": "https://github.com/traceroot-ai/traceroot",
+    "source": "github",
+    "subfolder": "docs"
   },
   "version": "1.0.0",
   "remotes": [
