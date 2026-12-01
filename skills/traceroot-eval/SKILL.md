@@ -44,7 +44,7 @@ case is debuggable, not just a number.
 
 ## Before writing code
 
-Turn the workflow below into a checklist (TodoWrite) and execute it in order.
+Turn the workflow below into a checklist (with your todo tool, if you have one) and execute it in order.
 
 ## Workflow
 
