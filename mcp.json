@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "traceroot-docs": {
+      "type": "http",
+      "url": "https://traceroot.ai/docs/mcp"
+    }
+  }
+}
