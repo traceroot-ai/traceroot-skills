@@ -1,0 +1,16 @@
+{
+  "name": "traceroot",
+  "displayName": "traceroot",
+  "version": "0.1.0",
+  "description": "traceroot skills and docs search for Cursor: set up tracing, use the traceroot CLI and run evals for your AI agents.",
+  "author": {
+    "name": "traceroot",
+    "email": "founders@traceroot.ai"
+  },
+  "homepage": "https://traceroot.ai",
+  "repository": "https://github.com/traceroot-ai/traceroot-skills",
+  "license": "Apache-2.0",
+  "category": "developer-tools",
+  "keywords": ["observability", "tracing", "evaluation", "ai-agents", "llm", "open-source", "debugging"],
+  "logo": "assets/logo.png"
+}

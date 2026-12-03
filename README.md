@@ -22,6 +22,8 @@ Or point any coding agent (Claude Code, Codex, Cursor, …) at this repo:
 
 > Install the traceroot AI skill from https://github.com/traceroot-ai/traceroot-skills and use it to add tracing to this application with traceroot following best practices.
 
+In Cursor, install the **traceroot** plugin from the Cursor Marketplace. It adds all four skills and the traceroot docs MCP server (`https://traceroot.ai/docs/mcp`), which searches the traceroot documentation.
+
 ## Prerequisites
 
 A traceroot account ([cloud](https://app.traceroot.ai) or [self-hosted](https://traceroot.ai/docs/developer/self-hosting)) and an API key:
