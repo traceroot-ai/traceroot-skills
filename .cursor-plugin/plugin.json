@@ -1,8 +1,8 @@
 {
   "name": "traceroot",
   "displayName": "traceroot",
-  "version": "0.1.0",
-  "description": "traceroot skills and docs search for Cursor: set up tracing, use the traceroot CLI and run evals for your AI agents.",
+  "version": "0.2.0",
+  "description": "traceroot for Cursor: ask about your agent traces, findings and evals over MCP, search the docs, and use skills to set up tracing, the traceroot CLI and evals.",
   "author": {
     "name": "traceroot",
     "email": "founders@traceroot.ai"
