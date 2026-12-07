@@ -4,6 +4,24 @@
 
 Call `TraceRoot.initialize()` at the application entry point, before any LLM library imports. Load env vars first.
 
+Next.js loads `instrumentation.ts` on the edge runtime too. A top-level import of `@traceroot-ai/traceroot` loads `node:child_process` through git detection, so the edge runtime cannot load that file. Import the SDK and the provider modules inside `register()`, and only when `process.env.NEXT_RUNTIME === 'nodejs'`:
+
+```typescript
+export async function register() {
+  if (process.env.NEXT_RUNTIME === 'nodejs') {
+    const { TraceRoot } = await import('@traceroot-ai/traceroot');
+    const { default: OpenAI } = await import('openai');
+    TraceRoot.initialize({
+      instrumentModules: {
+        openAI: OpenAI, // only the modules this project uses
+      },
+    });
+  }
+}
+```
+
+Other Node apps import the SDK at the entry point, before any LLM library:
+
 ```typescript
 import 'dotenv/config'; // must come before TraceRoot import
 import { TraceRoot } from '@traceroot-ai/traceroot';
@@ -23,7 +41,31 @@ TraceRoot.initialize({
 
 `TRACEROOT_API_KEY` is read from the environment automatically. No need to pass it explicitly.
 
-Other supported `instrumentModules` keys: `claudeAgentSDK`, `bedrock`, `openaiAgents` (pass the imported module, same as above). Pass only the ones the project uses. For the Vercel AI SDK, no entry is needed — set `experimental_telemetry: { isEnabled: true }` on each call and TraceRoot enriches those spans automatically. For Mastra, use `@traceroot-ai/mastra`'s `TraceRootExporter` instead of `instrumentModules`.
+### Environment
+
+TypeScript reads `TRACEROOT_ENVIRONMENT`, or `initialize({ environment })`. Each span gets `traceroot.environment`, which is what the backend stores, and `deployment.environment` as well. If unset, `traceroot.environment` is left empty.
+
+Other supported `instrumentModules` keys: `claudeAgentSDK`, `bedrock`, `openaiAgents` (pass the imported module, same as above). Pass only the ones the project uses. The Vercel AI SDK is not one of those keys. For Mastra, use `@traceroot-ai/mastra`'s `TraceRootExporter` instead of `instrumentModules`.
+
+### Vercel AI SDK
+
+AI SDK 7 does not emit OpenTelemetry spans on its own. `experimental_telemetry: { isEnabled: true }` only notifies telemetry integrations, and none are registered until you add `@ai-sdk/otel`. Install that package at the same patch as `ai` (`ai@7.0.169` with `@ai-sdk/otel@1.0.169`). A mismatched pair fails to compile, because `OpenTelemetry` implements the `Telemetry` type from `ai`.
+
+Register it after `TraceRoot.initialize()`, so the spans use the provider traceroot set up:
+
+```typescript
+import { registerTelemetry } from 'ai';
+import { OpenTelemetry } from '@ai-sdk/otel';
+
+TraceRoot.initialize({
+  instrumentModules: {
+    // the modules this project uses
+  },
+});
+registerTelemetry(new OpenTelemetry({ usage: true }));
+```
+
+Once that integration is registered, a call is traced unless it passes `telemetry: { isEnabled: false }`. A call that passes its own `telemetry.integrations`, including an empty list, uses that list instead of the registered one, so it can drop `@ai-sdk/otel` without setting `isEnabled: false`. `telemetry` is the v7 name. `experimental_telemetry` is the v6 name. AI SDK 6 and earlier emit the spans themselves from `experimental_telemetry: { isEnabled: true }` and do not need `@ai-sdk/otel`.
 
 The TS runtime supports fewer frameworks than Python (many agent frameworks are Python-only). The installed package is the current list — read the `instrumentModules` keys from `node_modules/@traceroot-ai/traceroot`'s type declarations rather than fetching a docs page, which costs a network round trip to learn what the dependency already states. Those keys are the auto-instrumentation coverage; the Vercel AI SDK and Mastra paths above are separate and are not keys. Coverage changes over time, so look rather than assume. Before the dependency is installed there is nothing to read, so consult the published list at https://traceroot.ai/docs/integrations/overview for the analyze step only; once `node_modules` exists, those type declarations are authoritative.
 
@@ -64,6 +106,19 @@ const answer = await observe(
     return await processQuery(query);
   },
 );
+```
+
+A function that returns a stream ends the span at that return, and the streamed work is not a child of it. Pass an async generator and exhaust it. `observe` returns that generator. The body starts when the caller begins iterating, and the span ends when iteration finishes:
+
+```typescript
+const answer = observe({ name: 'stream', type: 'llm' }, async function* (query: string) {
+  for await (const chunk of client.stream(query)) {
+    yield chunk;
+  }
+}, query);
+for await (const chunk of answer) {
+  // Forward each chunk to the response.
+}
 ```
 
 ### `observe()` options
@@ -115,9 +170,9 @@ updateCurrentTrace({
 });
 ```
 
-## Flush in short-lived scripts
+## Flush before exit
 
-For scripts/CLIs/serverless, flush before the process exits (never for long-running servers):
+Scripts, CLIs, and short-lived functions call flush before they return. A long-running server calls it from the SIGTERM and SIGINT handler, then exits. The SDK's `beforeExit` hook does not run on SIGTERM, and the flush inside it is not awaited, so the process can die mid-export.
 
 ```typescript
 await runMyScript();

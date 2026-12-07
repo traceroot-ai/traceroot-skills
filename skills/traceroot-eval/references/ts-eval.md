@@ -5,10 +5,10 @@
 1. Install: `npm install @traceroot-ai/traceroot dotenv` (plus whatever your task needs), and
    `npm i -D tsx` — the eval runner loads the file through tsx.
 2. Put the task's provider key (`ANTHROPIC_API_KEY` here) in `.env`. A local run needs no
-   TraceRoot key.
+   traceroot key.
 3. Create the eval file (below) and run it: `traceroot evals run eval-weather.ts`. It prints the
    run id and each metric's mean.
-4. To put the run on TraceRoot, with each case's trace, add `--upload` (needs a project API key).
+4. To put the run on traceroot, with each case's trace, add `--upload` (needs a project API key).
 
 Node 20.6 or later. Everything eval-related is exported from the package root — there is no
 subpath.

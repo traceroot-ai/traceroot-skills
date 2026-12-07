@@ -4,10 +4,10 @@
 
 1. Install: `pip install traceroot python-dotenv` (plus whatever your task needs).
 2. Put the task's provider key (`ANTHROPIC_API_KEY` here) in `.env`. A local run needs no
-   TraceRoot key.
+   traceroot key.
 3. Create the eval file (below) and run it: `traceroot evals run eval_weather.py`. It prints the
    run id and each metric's mean.
-4. To put the run on TraceRoot, with each case's trace, add `--upload` (needs a project API key).
+4. To put the run on traceroot, with each case's trace, add `--upload` (needs a project API key).
 
 ## eval_weather.py
 

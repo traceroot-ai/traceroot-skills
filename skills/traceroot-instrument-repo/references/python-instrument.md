@@ -4,6 +4,8 @@
 
 Call `traceroot.initialize()` at the application entry point, before any LLM library imports. Load env vars first.
 
+The process that serves traffic has to run that call. `uvicorn app:app` never executes `if __name__ == "__main__"`, so initialize in the module uvicorn imports. Django: `AppConfig.ready()` when app and model modules do not import an LLM library. `ready()` runs after those modules are imported, so if they do import one, initialize in `asgi.py` or `wsgi.py` before that import. Celery prefork: the `worker_process_init` signal, so each child initializes. A call that only ran in the parent is not in the worker.
+
 ```python
 from dotenv import load_dotenv
 load_dotenv()  # must come before traceroot import
@@ -23,9 +25,13 @@ traceroot.initialize(
 
 `TRACEROOT_API_KEY` is read from the environment automatically. No need to pass it explicitly.
 
+### Environment
+
+Do not set `TRACEROOT_ENVIRONMENT` and expect a Python service to be tagged. The SDK declares the name in `env.py` and never reads it, and `initialize()` has no `environment` argument, so `traceroot.environment` is never written. That is the attribute the backend stores. `update_current_trace(metadata={"environment": ...})` writes `traceroot.trace.metadata`. It does not set `traceroot.environment`.
+
 ### Supported integrations
 
-TraceRoot auto-instruments many model providers and agent frameworks (OpenAI, Anthropic,
+traceroot auto-instruments many model providers and agent frameworks (OpenAI, Anthropic,
 LangChain/LangGraph, and more). The installed SDK is the current list — read it with the one command below rather than fetching
 a docs page, which costs a network round trip to learn something the package already knows.
 Coverage changes over time, so don't assume a library is unsupported without looking.
@@ -66,6 +72,13 @@ def search(query: str) -> list:
 @observe(name="async_step", type="span")
 async def async_step(input: str) -> str:
     return await process(input)
+
+# A generator keeps the span open until it is exhausted.
+# A function that returns a stream object ends the span at the return.
+@observe(name="stream", type="llm")
+def stream_answer(query: str):
+    for chunk in client.stream(query):
+        yield chunk
 ```
 
 ### `@observe` parameters
@@ -113,7 +126,9 @@ update_current_trace(
 )
 ```
 
-## Flush in short-lived scripts
+## Flush before exit
+
+Scripts and CLIs call flush at the end. A short-lived or serverless handler returns without the process exiting, so it flushes before return. A long-running server also calls it from the SIGTERM and SIGINT handler, then exits. Python registers `atexit`, and that hook does not run on SIGTERM, so a rolling deploy drops the last batch.
 
 ```python
 if __name__ == "__main__":

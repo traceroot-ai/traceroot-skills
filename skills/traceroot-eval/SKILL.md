@@ -1,12 +1,12 @@
 ---
 name: traceroot-eval
 description: >
-  Write and run offline evaluations with the TraceRoot SDK. Use when the user wants to evaluate
+  Write and run offline evaluations with the traceroot SDK. Use when the user wants to evaluate
   an LLM app or agent, add evals or scorers, build an eval dataset or test cases, grade outputs
   with an LLM judge, check for regressions between prompt/model versions, or "add evals to my
   project" — for Python or TypeScript/Node.js. Covers datasets, scorers, LLM judges, running an
   evaluation locally with `traceroot evals run`, checking a change against an earlier run, and
-  reading metric-first results on the TraceRoot platform.
+  reading metric-first results on the traceroot platform.
 allowed-tools:
   - Bash(traceroot status)
 metadata:
@@ -14,15 +14,15 @@ metadata:
   version: "1.0"
 compatibility: >
   Python uses the `traceroot` package (pip); TypeScript/Node.js uses `@traceroot-ai/traceroot`
-  and `tsx` (npm). Runs go through the TraceRoot CLI (`npm install -g traceroot-cli`): local with
-  no TraceRoot key by default, and `--upload` needs a project API key.
+  and `tsx` (npm). Runs go through the traceroot CLI (`npm install -g traceroot-cli`): local with
+  no traceroot key by default, and `--upload` needs a project API key.
 ---
 
-# TraceRoot Eval
+# traceroot Eval
 
 Author an offline evaluation: a **dataset** of cases, a **task** that runs the system under test,
 and **scorers** that grade each output. `traceroot evals run <file>` runs the task over every case
-and scores each result on this machine; with `--upload` it also reports the run to the TraceRoot
+and scores each result on this machine; with `--upload` it also reports the run to the traceroot
 platform.
 
 Evaluation here is **trace-native**: every case runs as its own trace, with an
@@ -47,18 +47,18 @@ case is debuggable, not just a number.
 
 ## Before writing code
 
-Turn the workflow below into a checklist (TodoWrite) and execute it in order.
+Turn the workflow below into a checklist (with your todo tool, if you have one) and execute it in order.
 
 ## Workflow
 
 ### 1. Precondition — credentials
-- **A local run needs no TraceRoot key.** `traceroot evals run` keeps the run on this machine: the
-  runner gets no API key, and nothing goes to TraceRoot.
+- **A local run needs no traceroot key.** `traceroot evals run` keeps the run on this machine: the
+  runner gets no API key, and nothing goes to traceroot.
 - **`--upload` needs a project API key.** A browser login can't upload eval runs. Don't check
   `traceroot status` for the key first: while a browser login is active, it shows that login and
   not the key. When the user asks for an upload, run with `--upload`. A missing or rejected key
   exits `3` before any case runs, so the attempt costs nothing; then ask the user to run
-  `traceroot login --api-key <key>` or set `TRACEROOT_API_KEY` (TraceRoot UI → project settings).
+  `traceroot login --api-key <key>` or set `TRACEROOT_API_KEY` (traceroot UI → project settings).
 - **A task or judge that calls a model needs that provider's key, local or uploaded.** A task
   and scorers that call no model need none. `Scorer.llm_judge` calls the provider directly — an
   `anthropic`/`claude` model needs the `anthropic` package and `ANTHROPIC_API_KEY`; anything else
@@ -69,7 +69,7 @@ Turn the workflow below into a checklist (TodoWrite) and execute it in order.
 - Detect the runtime (Python or TypeScript/Node.js).
 - Find the **task**: the function that takes one input and returns the output to grade (an agent
   entrypoint, a chat handler, a RAG `answer()`). One case in → one output out.
-- Find **real inputs** for cases: fixtures, test data, logged queries, or traces in the TraceRoot
+- Find **real inputs** for cases: fixtures, test data, logged queries, or traces in the traceroot
   UI. If none exist, ask the user — do not fabricate a dataset.
 - Each distinct quality question is one scorer.
 
@@ -152,7 +152,7 @@ A numeric score with no threshold is reported as changed, never as a regression.
 
 **Runs stay on this machine.** Never add `--upload`, `--host`, `--auth-host`, `--env-file` or
 `--api-key` unless the user asked for it, and run only an evaluation file you wrote or the user
-named. An uploaded run prints the command that opens it on TraceRoot.
+named. An uploaded run prints the command that opens it on traceroot.
 
 ## Common mistakes
 
