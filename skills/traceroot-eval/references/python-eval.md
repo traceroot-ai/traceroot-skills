@@ -217,7 +217,8 @@ out of the mean.
 
 Pass `local=True`. The run executes in full and returns a complete `EvalRunResult`, but reports
 nowhere — no credentials, no HTTP, no dataset publish, and a **non-exporting tracer**, so no spans
-leave the process either. Safe on a laptop or in CI without a key.
+leave the process either. Safe on a laptop or in CI without a key. Leave it off an evaluation you run
+with `traceroot evals run`: that run is local anyway, and `local=True` makes `--upload` exit `17`.
 
 One trade-off to name for the user: comparing candidates across `candidate_version` happens on the
 dashboard, so only reported runs appear there. To check a change against an earlier run on this

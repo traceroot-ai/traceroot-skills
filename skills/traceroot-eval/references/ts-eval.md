@@ -189,8 +189,9 @@ it out of the mean.
 ## Running without reporting
 
 Pass `local: true`. The run executes in full and returns a complete `EvalRunResult`, but reports
-nowhere — no credentials, no dataset publish, no run record. Use it while drafting, in unit tests,
-or anywhere a key is unavailable.
+nowhere — no credentials, no dataset publish, no run record. Use it in unit tests, or anywhere your
+own code calls `evaluate()` without a key. Leave it off an evaluation you run with `traceroot evals
+run`: that run is local anyway, and `local: true` makes `--upload` exit `17`.
 
 ## Parity with Python
 

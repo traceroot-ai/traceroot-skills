@@ -14,9 +14,9 @@ metadata:
   author: traceroot-ai
   version: "1.0"
 compatibility: >
-  Needs `traceroot` on PATH (`npm install -g traceroot-cli`). Most of the command set is generated
-  from the pinned `@traceroot-ai/tools` version, so `--help` is authoritative for the install in
-  front of you.
+  Needs `traceroot` on PATH (`npm install -g traceroot-cli`), 0.8.0 or later for `evals run`. Most
+  of the command set is generated from the pinned `@traceroot-ai/tools` version, so `--help` is
+  authoritative for the install in front of you.
 ---
 
 # traceroot CLI
@@ -57,11 +57,8 @@ read those rather than guessing a flag name.
   `{"error":{"code":"auth","message":"..."}}`. Branch on the code, never on the message: `2` means
   fix the invocation — a missing `--project` included — `3` means re-auth, `5` is retryable, `4` is
   final.
-- **`evals run` adds two codes:** `17` harness — the runner couldn't run the file, and the message
-  names the fix — and `18` regressed — against the baseline, a case that passed now fails or one
-  that ran cleanly now errors, and the output names it. Under `--json`, once an evaluation has
-  finished, the result document goes on stdout rather than the envelope, whether the exit is `0`,
-  `2`, `17` or `18`; a runner failure after that point is in the document's `failure`.
+- **`evals run` adds two codes:** `17` harness, the evaluation couldn't run, and `18` regressed.
+  `traceroot-eval` says what to do about each, and `traceroot evals run --help` lists the rest.
 
 ## Guardrails
 
