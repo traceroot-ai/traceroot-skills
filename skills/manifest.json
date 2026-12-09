@@ -36,11 +36,12 @@
     },
     {
       "name": "traceroot-cli",
-      "description": "Read traces, evaluation runs and detector findings from the terminal with the traceroot CLI.",
+      "description": "Read traces, evaluation runs, detector findings and loop runs from the terminal with the traceroot CLI.",
       "bestFor": [
         "reading a trace",
         "evaluation regressions",
         "detector findings",
+        "loop runs",
         "SQL over spans"
       ],
       "bundledWithCli": true

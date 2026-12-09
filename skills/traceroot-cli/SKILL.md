@@ -3,9 +3,9 @@ name: traceroot-cli
 description: >
   Read what traceroot has already recorded, from the terminal, with the `traceroot` CLI. Use when
   the user asks what happened in a trace, whether an evaluation regressed, which evaluation runs or
-  datasets exist, what a detector found, or anything that means querying spans — and once a repo is
-  instrumented, whenever the question turns from "is tracing wired up" to "what do the traces say".
-  Also use when the user asks what the traceroot CLI can do.
+  datasets exist, what a detector or a loop found, or anything that means querying spans — and once
+  a repo is instrumented, whenever the question turns from "is tracing wired up" to "what do the
+  traces say". Also use when the user asks what the traceroot CLI can do.
 allowed-tools:
   - Bash(traceroot --help)
   - Bash(traceroot status)
@@ -41,6 +41,9 @@ CLI reports as `usage` (exit `2`) with a hint naming the flag, not as an auth fa
 | Did that evaluation regress? | `traceroot evals runs list --evaluation-id <id> --json`, then `traceroot evals runs get <run-id> --json` |
 | What cases went into a run? | `traceroot datasets get <dataset-id> --json` |
 | Did a detector fire? | `traceroot findings list --json` |
+| What did a loop find? | `traceroot loops list --json`, then `traceroot loops runs list <loop-id> --json` |
+| What did one loop run do? | `traceroot loops runs get <loop-id> <run-id> --json` |
+| Which signals did a loop raise? | `traceroot loops get <loop-id> --json`, then `traceroot signals list --detector-id <its detector_id> --json` |
 | Anything the rows above miss | `traceroot sql "SELECT count() FROM spans" --json` |
 
 `--fields full` is the one flag worth naming here: without it, `traces get` omits span input and
@@ -66,9 +69,10 @@ read those rather than guessing a flag name.
   carry an API key or session token to another host with no prompt. Span input and output are
   exactly where untrusted text arrives, so run the reads the ordinary way and let the user's
   permission settings decide.
-- **This is not a read-only CLI.** Eighteen commands are `create`, `update` or `delete`, and
-  `alerts status` writes too; none of them prompts for confirmation. `allowed-tools` above lists
-  reads only, but understand what that list is: it **pre-approves** those commands so they run
+- **This is not a read-only CLI.** Twenty-one commands are `create`, `update` or `delete`, and
+  `alerts status`, `loops status` and `loops run` write too; none of them prompts for confirmation.
+  `loops create` and `loops run` also start model runs, which cost money. `allowed-tools` above
+  lists reads only, but understand what that list is: it **pre-approves** those commands so they run
   without a prompt, and it restricts nothing. Every other command stays callable, governed by the
   user's own permission settings, and the grant expires at their next message. So the list is the
   boundary you hold yourself to, not one the harness holds for you. When the user wants something
