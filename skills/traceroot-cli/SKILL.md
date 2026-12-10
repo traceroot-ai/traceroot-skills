@@ -84,12 +84,12 @@ A merged signal names the signal it moved to in `merged_into_id`; read that one 
   permission settings decide.
 - **This is not a read-only CLI.** Twenty-one commands are `create`, `update` or `delete`, and
   `alerts status`, `loops status` and `loops run` write too; none of them prompts for confirmation.
-  `loops create` and `loops run` also start model runs, which cost money. `allowed-tools` above
-  lists reads only, but understand what that list is: it **pre-approves** those commands so they run
-  without a prompt, and it restricts nothing. Every other command stays callable, governed by the
-  user's own permission settings, and the grant expires at their next message. So the list is the
-  boundary you hold yourself to, not one the harness holds for you. When the user wants something
-  created, changed or deleted, name the command and let them run it.
+  `loops run` starts a model run at once, and `loops create` schedules runs; both cost money.
+  `allowed-tools` above lists reads only, but understand what that list is: it **pre-approves**
+  those commands so they run without a prompt, and it restricts nothing. Every other command stays
+  callable, governed by the user's own permission settings, and the grant expires at their next
+  message. So the list is the boundary you hold yourself to, not one the harness holds for you. When
+  the user wants something created, changed or deleted, name the command and let them run it.
 - **Don't read or write files.** Three flags make the CLI do one or the other, and the two
   directions are different hazards. Writing: `traceroot sql --output <path>` writes the result to
   that path and overwrites whatever is there, with no prompt and no `--force`; `traceroot traces
