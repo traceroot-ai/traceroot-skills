@@ -22,7 +22,26 @@ Or point any coding agent (Claude Code, Codex, Cursor, …) at this repo:
 
 > Install the traceroot AI skill from https://github.com/traceroot-ai/traceroot-skills and use it to add tracing to this application with traceroot following best practices.
 
-In Cursor, install the **traceroot** plugin from the Cursor Marketplace. It adds all four skills and two MCP servers: the traceroot MCP server (`https://mcp.traceroot.ai/mcp`), which reads your project's traces, findings, alerts, datasets and evaluation runs after you sign in, and the traceroot docs MCP server (`https://traceroot.ai/docs/mcp`), which searches the traceroot documentation.
+### Claude
+
+The **traceroot** plugin adds every skill here and two MCP servers: the traceroot MCP server (`https://mcp.traceroot.ai/mcp`), which reads your project's traces, findings, alerts, datasets and evaluation runs after you sign in, and the traceroot docs MCP server (`https://traceroot.ai/docs/mcp`), which searches the traceroot documentation.
+
+In Claude Code:
+
+```bash
+claude plugin marketplace add traceroot-ai/traceroot-skills
+claude plugin install traceroot@traceroot-skills
+```
+
+Then run `/mcp` inside Claude Code, choose the traceroot server and sign in. You pick the one project it may read.
+
+In Claude on the web or Claude Desktop, open [your plugins](https://claude.ai/customize/plugins/yours), choose **Add > Add marketplace** and enter `https://github.com/traceroot-ai/traceroot-skills`. Install **traceroot**, then connect the traceroot server under **Connectors** on the plugin's page.
+
+The traceroot MCP server is read-only for your data and the plugin holds no key. To record your own Claude Code sessions as traces, use the separate [traceroot Claude Code plugin](https://github.com/traceroot-ai/traceroot-claude-code-plugin).
+
+### Cursor
+
+Install the **traceroot** plugin from the Cursor Marketplace. It adds the same skills and the same two MCP servers.
 
 ## Prerequisites
 

@@ -1,0 +1,19 @@
+{
+  "name": "traceroot",
+  "displayName": "traceroot",
+  "version": "0.1.0",
+  "description": "traceroot for Claude: ask what your AI agents did, check what changed overnight, search the docs, and use skills to set up tracing, the traceroot CLI and evals.",
+  "author": {
+    "name": "traceroot",
+    "email": "founders@traceroot.ai",
+    "url": "https://traceroot.ai"
+  },
+  "homepage": "https://traceroot.ai",
+  "repository": "https://github.com/traceroot-ai/traceroot-skills",
+  "license": "Apache-2.0",
+  "keywords": ["observability", "tracing", "evaluation", "ai-agents", "llm", "open-source", "debugging"],
+  "icon": "./assets/logo.png",
+  "documentationUrl": "https://traceroot.ai/docs/mcp/get-started",
+  "privacyPolicyUrl": "https://traceroot.ai/privacy",
+  "termsOfServiceUrl": "https://traceroot.ai/terms"
+}

@@ -189,24 +189,36 @@ if (misdeclared.length > 0) {
   failed = true;
 }
 
-// The docs MCP server is declared once per client: `server.json` for the MCP
-// registry, `gemini-extension.json` for Gemini CLI and `mcp.json` for the
-// Cursor plugin. Each client needs its own file, so the URL is written three
-// times, and a change to one that misses the others leaves a client pointing
-// at a server that is gone.
+// Each MCP server is declared once per client, because each client reads its
+// own file: `server.json` and `server-traceroot.json` for the MCP registry,
+// `gemini-extension.json` for Gemini CLI, `mcp.json` for the Cursor plugin and
+// `.mcp.json` for the Claude plugin. A URL changed in one file and not the
+// others leaves a client pointing at a server that is gone.
 const readJson = (path) => JSON.parse(readFileSync(fileURLToPath(new URL(`../${path}`, import.meta.url)), "utf8"));
-const mcpUrls = {
-  "server.json": readJson("server.json").remotes?.[0]?.url,
-  "gemini-extension.json": readJson("gemini-extension.json").mcpServers?.["traceroot-docs"]?.url,
-  "mcp.json": readJson("mcp.json").mcpServers?.["traceroot-docs"]?.url,
+const cursor = readJson("mcp.json").mcpServers;
+const claude = readJson(".mcp.json").mcpServers;
+const serverUrls = {
+  docs: {
+    "server.json": readJson("server.json").remotes?.[0]?.url,
+    "gemini-extension.json": readJson("gemini-extension.json").mcpServers?.["traceroot-docs"]?.url,
+    "mcp.json": cursor?.["traceroot-docs"]?.url,
+    ".mcp.json": claude?.["traceroot-docs"]?.url,
+  },
+  traceroot: {
+    "server-traceroot.json": readJson("server-traceroot.json").remotes?.[0]?.url,
+    "mcp.json": cursor?.traceroot?.url,
+    ".mcp.json": claude?.traceroot?.url,
+  },
 };
-if (new Set(Object.values(mcpUrls)).size !== 1 || Object.values(mcpUrls).includes(undefined)) {
-  process.stderr.write(
-    `error: the docs MCP URL differs between files (${Object.entries(mcpUrls)
-      .map(([file, url]) => `${file}: ${url ?? "missing"}`)
-      .join(", ")}) — every client must point at the same server.\n`,
-  );
-  failed = true;
+for (const [server, urls] of Object.entries(serverUrls)) {
+  if (new Set(Object.values(urls)).size !== 1 || Object.values(urls).includes(undefined)) {
+    process.stderr.write(
+      `error: the ${server} MCP URL differs between files (${Object.entries(urls)
+        .map(([file, url]) => `${file}: ${url ?? "missing"}`)
+        .join(", ")}) — every client must point at the same server.\n`,
+    );
+    failed = true;
+  }
 }
 
 if (failed) {
