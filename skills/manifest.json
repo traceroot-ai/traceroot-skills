@@ -45,6 +45,17 @@
         "SQL over spans"
       ],
       "bundledWithCli": true
+    },
+    {
+      "name": "traceroot-morning-check",
+      "description": "What changed in the last 24 hours in your agents' traces, and what to look at first.",
+      "bestFor": [
+        "what went wrong overnight",
+        "new errors and findings",
+        "slower or more expensive runs",
+        "traffic that stopped"
+      ],
+      "bundledWithCli": false
     }
   ]
 }

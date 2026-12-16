@@ -1,12 +1,13 @@
 # traceroot Skills
 
-Skills for adding [traceroot](https://traceroot.ai) tracing and running offline evals with your coding agent, for Python and TypeScript/Node.js.
+Skills for adding [traceroot](https://traceroot.ai) tracing, checking what your AI agents did, and running offline evals with your coding agent, for Python and TypeScript/Node.js.
 
 ## Which skill?
 
 - **Add tracing to my app** → `traceroot-instrument-repo` — instruments an existing codebase: auto-instrumentation plus manual spans for agents, tools, and LLM calls.
 - **Just show me a trace / verify my setup** → `traceroot-quickstart` — a minimal runnable demo that produces one trace in a couple of minutes.
 - **Read my traces and evaluations** → `traceroot-cli` — reads traces, evaluation runs, detector findings, and signals from the terminal with the traceroot CLI.
+- **What went wrong overnight?** → `traceroot-morning-check` — compares the last 24 hours with the days before: failures, findings, speed, cost and traffic, and what to look at first.
 - **Evaluate my LLM app** → `traceroot-eval` — offline evaluations: a dataset of cases, a task, and scorers (including LLM judges), run and reported to traceroot.
 
 ## Install
@@ -15,6 +16,7 @@ Skills for adding [traceroot](https://traceroot.ai) tracing and running offline 
 npx skills add traceroot-ai/traceroot-skills --skill traceroot-instrument-repo
 npx skills add traceroot-ai/traceroot-skills --skill traceroot-quickstart
 npx skills add traceroot-ai/traceroot-skills --skill traceroot-cli
+npx skills add traceroot-ai/traceroot-skills --skill traceroot-morning-check
 npx skills add traceroot-ai/traceroot-skills --skill traceroot-eval
 ```
 
@@ -34,6 +36,8 @@ claude plugin install traceroot@traceroot-skills
 ```
 
 Then run `/mcp` inside Claude Code, choose the traceroot server and sign in. You pick the one project it may read.
+
+Then ask "What went wrong with my agents overnight?", or anything else about your traces.
 
 In Claude on the web or Claude Desktop, open [your plugins](https://claude.ai/customize/plugins/yours), choose **Add > Add marketplace** and enter `https://github.com/traceroot-ai/traceroot-skills`. Install **traceroot**, then connect the traceroot server under **Connectors** on the plugin's page.
 
