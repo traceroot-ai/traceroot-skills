@@ -1,0 +1,17 @@
+{
+  "name": "traceroot-skills",
+  "description": "traceroot's plugin for Claude: read your agent traces and set up tracing and evals.",
+  "owner": {
+    "name": "traceroot",
+    "email": "founders@traceroot.ai",
+    "url": "https://traceroot.ai"
+  },
+  "plugins": [
+    {
+      "name": "traceroot",
+      "source": "./",
+      "description": "Ask what your AI agents did, check what changed overnight, search the docs, and use skills to set up tracing, the traceroot CLI and evals.",
+      "category": "observability"
+    }
+  ]
+}

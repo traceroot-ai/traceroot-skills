@@ -1,12 +1,13 @@
 # traceroot Skills
 
-Skills for adding [traceroot](https://traceroot.ai) tracing and running offline evals with your coding agent, for Python and TypeScript/Node.js.
+Skills for adding [traceroot](https://traceroot.ai) tracing, checking what your AI agents did, and running offline evals with your coding agent, for Python and TypeScript/Node.js.
 
 ## Which skill?
 
 - **Add tracing to my app** → `traceroot-instrument-repo` — instruments an existing codebase: auto-instrumentation plus manual spans for agents, tools, and LLM calls.
 - **Just show me a trace / verify my setup** → `traceroot-quickstart` — a minimal runnable demo that produces one trace in a couple of minutes.
 - **Read my traces and evaluations** → `traceroot-cli` — reads traces, evaluation runs, detector findings, and signals from the terminal with the traceroot CLI.
+- **What went wrong overnight?** → `traceroot-morning-check` — compares the last 24 hours with the days before: failures, findings, speed, cost and traffic, and what to look at first.
 - **Evaluate my LLM app** → `traceroot-eval` — offline evaluations: a dataset of cases, a task, and scorers (including LLM judges), run and reported to traceroot.
 
 ## Install
@@ -15,6 +16,7 @@ Skills for adding [traceroot](https://traceroot.ai) tracing and running offline 
 npx skills add traceroot-ai/traceroot-skills --skill traceroot-instrument-repo
 npx skills add traceroot-ai/traceroot-skills --skill traceroot-quickstart
 npx skills add traceroot-ai/traceroot-skills --skill traceroot-cli
+npx skills add traceroot-ai/traceroot-skills --skill traceroot-morning-check
 npx skills add traceroot-ai/traceroot-skills --skill traceroot-eval
 ```
 
@@ -22,7 +24,28 @@ Or point any coding agent (Claude Code, Codex, Cursor, …) at this repo:
 
 > Install the traceroot AI skill from https://github.com/traceroot-ai/traceroot-skills and use it to add tracing to this application with traceroot following best practices.
 
-In Cursor, install the **traceroot** plugin from the Cursor Marketplace. It adds all four skills and two MCP servers: the traceroot MCP server (`https://mcp.traceroot.ai/mcp`), which reads your project's traces, findings, alerts, datasets and evaluation runs after you sign in, and the traceroot docs MCP server (`https://traceroot.ai/docs/mcp`), which searches the traceroot documentation.
+### Claude
+
+The **traceroot** plugin adds every skill here and two MCP servers: the traceroot MCP server (`https://mcp.traceroot.ai/mcp`), which reads your project's traces, findings, alerts, datasets and evaluation runs after you sign in, and the traceroot docs MCP server (`https://traceroot.ai/docs/mcp`), which searches the traceroot documentation.
+
+In Claude Code:
+
+```bash
+claude plugin marketplace add traceroot-ai/traceroot-skills
+claude plugin install traceroot@traceroot-skills
+```
+
+Then run `/mcp` inside Claude Code, choose the traceroot server and sign in. You pick the one project it may read.
+
+Then ask "What went wrong with my agents overnight?", or anything else about your traces.
+
+In Claude on the web or Claude Desktop, open [your plugins](https://claude.ai/customize/plugins/yours), choose **Add > Add marketplace** and enter `https://github.com/traceroot-ai/traceroot-skills`. Install **traceroot**, then connect the traceroot server under **Connectors** on the plugin's page.
+
+The traceroot MCP server is read-only for your data and the plugin holds no key. To record your own Claude Code sessions as traces, use the separate [traceroot Claude Code plugin](https://github.com/traceroot-ai/traceroot-claude-code-plugin).
+
+### Cursor
+
+Install the **traceroot** plugin from the Cursor Marketplace. It adds the same skills and the same two MCP servers.
 
 ## Prerequisites
 
