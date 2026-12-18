@@ -57,6 +57,13 @@ All four fields are required. `npm run check:manifest` enforces that, and that e
 directory under `skills/` and every such directory has exactly one entry; CI runs it on every pull
 request.
 
+## Plugin manifests
+
+`plugin.json` and `mcp.json` at the root follow the [Agent Plugins](https://agent-plugins.org) 1.0.0
+format, so clients that support it can install this repository as one plugin: every skill plus the two
+MCP servers. Cursor reads `.cursor-plugin/plugin.json`. Change the version and the MCP servers in both;
+`npm run check:manifest` fails when they differ.
+
 ## How consumers get the text
 
 This repository is not an installable package — `package.json` is private and exists only to host

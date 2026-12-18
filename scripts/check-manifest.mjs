@@ -106,6 +106,41 @@ if (undeclared.length > 0) {
   failed = true;
 }
 
+// `plugin.json` and `mcp.json` at the root follow the Agent Plugins 1.0.0
+// format. The Cursor manifest carries its own copy of the MCP servers, because
+// the two formats name the HTTP transport differently. Both must ship the same
+// version and the same servers.
+const readManifest = (path) => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), "utf8"));
+const agentPlugin = readManifest("plugin.json");
+const agentPluginMcp = readManifest("mcp.json");
+const cursorPlugin = readManifest(".cursor-plugin/plugin.json");
+const pluginProblems = [];
+if (agentPlugin.$schema !== "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json") {
+  pluginProblems.push("plugin.json must declare the Agent Plugins 1.0.0 `$schema`");
+}
+if (agentPluginMcp.$schema !== "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json") {
+  pluginProblems.push("mcp.json must declare the Agent Plugins 1.0.0 `$schema`");
+}
+for (const field of ["name", "version"]) {
+  if (agentPlugin[field] !== cursorPlugin[field]) {
+    pluginProblems.push(`\`${field}\` differs between plugin.json and .cursor-plugin/plugin.json`);
+  }
+}
+const serverList = (servers) =>
+  JSON.stringify(Object.entries(servers ?? {}).map(([name, server]) => [name, server.url]).sort());
+if (serverList(agentPluginMcp.mcpServers) !== serverList(cursorPlugin.mcpServers)) {
+  pluginProblems.push("the MCP servers differ between mcp.json and .cursor-plugin/plugin.json");
+}
+for (const [name, server] of Object.entries(agentPluginMcp.mcpServers ?? {})) {
+  if (server.type !== "streamable-http") {
+    pluginProblems.push(`mcp.json server \`${name}\` must use type \`streamable-http\``);
+  }
+}
+if (pluginProblems.length > 0) {
+  process.stderr.write(`error: ${pluginProblems.join(" / ")}.\n`);
+  failed = true;
+}
+
 // A manifest entry names a directory, but consumers key on the frontmatter
 // `name:` inside that directory's SKILL.md: `npx skills add --skill <name>`
 // matches against it, and a SKILL.md that declares no `name` is skipped

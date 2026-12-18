@@ -1,0 +1,15 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "traceroot",
+  "version": "0.2.1",
+  "description": "Ask about your agent traces and evaluation runs over MCP, search the traceroot docs, and use skills to set up tracing, the traceroot CLI and evals.",
+  "author": {
+    "name": "traceroot",
+    "email": "founders@traceroot.ai",
+    "url": "https://traceroot.ai"
+  },
+  "homepage": "https://traceroot.ai",
+  "repository": "https://github.com/traceroot-ai/traceroot-skills",
+  "license": "Apache-2.0",
+  "keywords": ["observability", "tracing", "evaluation", "ai-agents", "llm", "open-source"]
+}

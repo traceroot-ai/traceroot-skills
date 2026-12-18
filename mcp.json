@@ -1,11 +1,12 @@
 {
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
   "mcpServers": {
     "traceroot": {
-      "type": "http",
+      "type": "streamable-http",
       "url": "https://mcp.traceroot.ai/mcp"
     },
     "traceroot-docs": {
-      "type": "http",
+      "type": "streamable-http",
       "url": "https://traceroot.ai/docs/mcp"
     }
   }
