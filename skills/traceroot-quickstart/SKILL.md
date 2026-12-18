@@ -32,7 +32,7 @@ Use `traceroot` when it is on PATH. Otherwise replace the leading `traceroot` in
    - On success, confirm that `quickstart.root` contains its `quickstart.step` child before reporting success.
    - On `not_found` (exit 4), retry the read a couple of times over about 10 seconds to allow for ingest, then go to step 6.
    - On `auth` (exit 3), or if the CLI is unavailable, give the user the printed trace ID to look up in the traceroot UI under Traces.
-6. If no trace appears: confirm `TRACEROOT_API_KEY` is loaded (in Python, import `traceroot` after `load_dotenv()`; in TypeScript, `import 'dotenv/config'` before the SDK import), confirm the flush call is present at the end (`traceroot.flush()` for Python / `await TraceRoot.flush()` for TypeScript), and for self-hosting confirm `TRACEROOT_HOST_URL` points at the right instance.
+6. If no trace appears: confirm `TRACEROOT_API_KEY` is loaded (in Python, import `traceroot` after `load_dotenv()`; in TypeScript, `import 'dotenv/config'` before the SDK import), confirm the flush call is present at the end (Python calls `traceroot.flush()`; the TypeScript demo awaits the flush and reports export failures), and for self-hosting confirm `TRACEROOT_HOST_URL` points at the right instance.
 
 ## References
 
