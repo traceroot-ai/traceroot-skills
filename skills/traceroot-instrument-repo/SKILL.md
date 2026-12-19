@@ -69,6 +69,8 @@ Install the SDK and initialize once per serving process during startup, before t
 ### 5. Add spans
 Wrap agent entrypoints, tool functions, and key orchestration steps (`@observe` / `observe()`), attaching the user/session context inferred in step 2. Prefer auto-instrumentation; add manual spans only where they add signal (see "What to instrument" in the reference).
 
+Before wrapping a function, check what it returns. If it returns a stream, an iterator, or any handle to work that continues after the return, `observe()` will close the span too early — use `async function*` or the imperative `startSpan` API from the language reference instead.
+
 ### 6. Verify (required — do not stop early)
 Start the service with the launcher identified in step 4 and exercise a representative flow. Log and report its trace ID (`get_current_trace_id()` / `getCurrentTraceId()`). If the request calls a model, verify that this request's trace contains the corresponding model span.
 
