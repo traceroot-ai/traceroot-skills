@@ -16,6 +16,8 @@ compatibility: >
 
 A minimal runnable demo (no external LLM calls) that confirms traceroot is wired up correctly.
 
+The TypeScript demo catches a failed flush and reports that the trace could not be exported. A printed trace ID identifies the run; verify that the trace arrived before reporting success.
+
 ## Workflow
 
 1. Confirm the runtime: Python or TypeScript/Node.js.
