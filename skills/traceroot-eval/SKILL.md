@@ -12,7 +12,7 @@ metadata:
   version: "1.0"
 compatibility: >
   Python uses the `traceroot` package (pip); TypeScript/Node.js uses `@traceroot-ai/traceroot`
-  and `tsx` (npm). Runs go through the traceroot CLI, 0.8.0 or later: local with no traceroot key by default, and `--upload` needs a project API key.
+  and `tsx` (npm). Runs go through the traceroot CLI, 0.8.0 or later: local with no traceroot key by default, and `--upload` needs a project API key. `--baseline latest` and the LLM use table need CLI 0.12.0 or later.
 ---
 
 # traceroot Eval
@@ -122,21 +122,29 @@ If anything real is still missing — a provider key the task or a judge needs, 
 real cases — stop and say exactly what you need. Hand over the file and name the blocker. Never
 fabricate a result, and never invent cases just to make the run go.
 
-Otherwise run it and read what it prints: the run id and each metric's mean. Without `--baseline`,
-exit `0` means that it ran, not that every case passed. What you're checking:
+Otherwise run it and read what it prints: the local run id, each metric's mean, and the LLM use
+table. Without `--baseline`, exit `0` means that it ran, not that every case passed. What you're
+checking:
 - Every scorer you wrote appears as a metric. A scorer that errored on every case reports no
   metric at all — that is a bug in the scorer, not a zero score.
 - Check for `errored` cases you didn't expect; the summary lists what each one raised. **A
   `not_scored` case, in `--json` or the case file, is not a failure and does not mean "no score was
   emitted"** — it is simply *not `errored`*, so every clean case carries it.
 - Report the run id. It is the baseline for the next run.
+- The LLM use table counts the task's calls and tokens apart from the scorers'. It needs
+  `traceroot` 0.6.0 or `@traceroot-ai/traceroot` 0.9.0 or later. `LLM use: not captured` means the
+  SDK couldn't see the calls: `initialize()` doesn't instrument the task's client, or the app sets
+  up its own OpenTelemetry provider. Report that; it isn't zero calls.
 
 ## Check a change for a regression
 
 1. Run the evaluation once and keep the run id it prints.
 2. Change the code.
 3. From the same directory, run it again against that run:
-   `traceroot evals run <file> --baseline <run id>`.
+   `traceroot evals run <file> --baseline <run id>`. To compare each run with the one before it
+   while you iterate, `--baseline latest` picks the evaluation's latest earlier complete run saved
+   here, matched by evaluation name. Still report the run ids it prints, since `latest` names a
+   different run each time.
 4. Act on the exit code:
 
 | Exit | Meaning | Do |
@@ -144,7 +152,7 @@ exit `0` means that it ran, not that every case passed. What you're checking:
 | `0` | Nothing newly fails or newly errors. A pair that stopped passing under a new version of its scorer is named, but isn't a regression | Report the run id, and any pair named. |
 | `18` | A case newly fails or newly errors; the output names each case id and scorer | Look the case up in the case file the run names. Fix the code, or report the cases if the change was meant to move them. Don't weaken a scorer or move the baseline to get a `0`. |
 | `17` | The evaluation couldn't run: no module-level evaluation, no `tsx`, an SDK too old, or a runner that failed, as when the file or the code it imports fails to load. Evaluations that finished first are still compared, and a regression among them exits `18` | Fix what the message names. An import error can come from the change itself. |
-| `2`, `4` | The baseline can't be compared (the dataset or its cases changed, a case repeats a score name, or that run was interrupted), or isn't there | The message says why. Keep the cases fixed across both runs and each case's score names distinct, or run without `--baseline` to start a new one. |
+| `2`, `4` | The baseline can't be compared (the dataset or its cases changed, a case repeats a score name, or that run was interrupted), or isn't there. With `--baseline latest`, `4` means no earlier complete run was saved | The message says why. Keep the cases fixed across both runs and each case's score names distinct, or run without `--baseline` to start a new one. After a `4` from `latest`, the run just saved is the next baseline, as long as it ran every case. |
 | `130`, `143`, `129` | The run was interrupted, as by a command timeout. Python SDK 0.5.2 and TypeScript SDK 0.8.3 or later save the cases that finished | Rerun it with more time. An interrupted run can't be a baseline. |
 | `3`, `5` | `--upload` only, before any case runs: no project API key or a rejected one (`3`), or traceroot can't be reached (`5`). A key check can also fail with another code, such as `4`; its message says so | On `3`, ask the user for a key, as in step 1. Otherwise report the message. |
 
@@ -154,7 +162,9 @@ A numeric score with no threshold is reported as changed, never as a regression.
 With `--json`, stdout is one document whenever the evaluation ran, whatever the exit code. Its
 `outcome` is `ok`, `regressed`, `not_comparable`, `not_uploaded`, `interrupted` or `failed`. Its
 `failure` is null unless the runner failed after some evaluations finished; then it holds the
-failure's `kind` and `message`.
+failure's `kind` and `message`. Each entry in `runs` has `usage`: a `status` (`reported`,
+`not_captured`, `not_recorded` or `unreadable`) and the `task` and `scorers` sums, where each token
+count and the cost is followed by how many calls reported it, as `llm_calls_with_input_tokens`.
 
 **Runs stay on this machine.** Never add `--upload`, `--host`, `--auth-host`, `--env-file` or
 `--api-key` unless the user asked for it, and run only an evaluation file you wrote or the user
@@ -176,7 +186,7 @@ named. An uploaded run prints its link and the command that opens it.
 | `run_scorers` / `runScorers` | Removed. Aggregate across cases yourself from the returned result. |
 | Renaming an eval and losing its history | Keep `evaluation_key` / `evaluationKey` stable; `name` is only the display label. |
 | Printing the summary after `evaluate()` | It prints itself on a terminal. A manual print double-prints. |
-| Reporting tokens or cost from a local run | Cost is derived on the platform from span data. A local run emits no spans — there is nothing to read. Don't promise it. |
+| Reporting a cost from a local run | A local run counts calls and tokens but has no prices, so it shows no cost unless a call reported one. traceroot prices an uploaded run, and `evals runs get` shows that cost. Don't invent a number. |
 | Comparing `candidate_version`s from local runs | Comparison across `candidate_version` lives on the dashboard and needs `--upload`. Locally, compare against one earlier run with `--baseline`. |
 
 ## References
