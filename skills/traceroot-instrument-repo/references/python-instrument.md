@@ -27,6 +27,15 @@ Keep the app's existing environment load order if it reads credentials during im
 
 `TRACEROOT_API_KEY` is read from the environment automatically. No need to pass it explicitly.
 
+### `initialize()` options
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `git_repo` | `str` | `TRACEROOT_GIT_REPO` env var, CI vars, or auto-detected | Git repository (`<owner>/<repo>`) stamped on spans as `traceroot.git.repo` for source correlation. |
+| `git_ref` | `str` | `TRACEROOT_GIT_REF` env var, CI vars, or auto-detected | Git commit/ref stamped on spans as `traceroot.git.ref` for source correlation. |
+
+Auto-detection shells out to `git` or parses `.git/` files in the working directory, so it succeeds locally and fails in most runtime images. Set `TRACEROOT_GIT_REPO` / `TRACEROOT_GIT_REF` at build time for deploys (see step 4b in `SKILL.md`).
+
 ### Keep readiness traffic out of traces
 
 Observe business handlers. Check for native FastAPI telemetry and existing HTTP instrumentation too, since either can trace an undecorated route. Identify actual probe handlers before excluding anything.

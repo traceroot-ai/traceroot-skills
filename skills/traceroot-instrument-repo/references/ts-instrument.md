@@ -48,6 +48,15 @@ Run the service's tests with `TRACEROOT_ENABLED=false`. An observed function can
 
 `TRACEROOT_API_KEY` is read from the environment automatically. No need to pass it explicitly.
 
+### `initialize()` options
+
+| Option | Type | Default | Description |
+|--------|------|---------|-------------|
+| `gitRepo` | `string` | `TRACEROOT_GIT_REPO` env var, CI vars, or auto-detected | Git repository (`<owner>/<repo>`) stamped on spans as `traceroot.git.repo` for source correlation. |
+| `gitRef` | `string` | `TRACEROOT_GIT_REF` env var, CI vars, or auto-detected | Git commit/ref stamped on spans as `traceroot.git.ref` for source correlation. |
+
+Auto-detection shells out to `git` or parses `.git/` files in the working directory, so it succeeds locally and fails in most runtime images. Set `TRACEROOT_GIT_REPO` / `TRACEROOT_GIT_REF` at build time for deploys (see step 4b in `SKILL.md`).
+
 ### Environment
 
 TypeScript reads `TRACEROOT_ENVIRONMENT`, or `initialize({ environment })`. Each span gets `traceroot.environment`, which is what the backend stores, and `deployment.environment` as well. If unset, `traceroot.environment` is left empty.

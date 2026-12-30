@@ -67,6 +67,21 @@ Install the SDK and initialize once per serving process during startup, before t
 - Python → `references/python-instrument.md`
 - TypeScript/Node.js → `references/ts-instrument.md`
 
+### 4b. Wire git context for deploys
+Git context (repo + commit) powers source correlation: Show Code and the trace-viewer agent need both to correlate traces to source. The SDKs auto-detect it from `git` or the `.git/` files in the working directory, which works on a developer's laptop and fails in most runtime images — slim Dockerfiles, serverless bundles, anything without `.git` and without GitHub Actions env vars. If the repo has a Dockerfile, CI workflow, or deploy manifest, inject it there:
+
+```dockerfile
+ARG GIT_SHA
+ENV TRACEROOT_GIT_REPO=<owner>/<repo>
+ENV TRACEROOT_GIT_REF=$GIT_SHA
+```
+
+```yaml
+- run: docker build --build-arg GIT_SHA=${{ github.sha }} .
+```
+
+GitHub Actions runners are covered automatically via `GITHUB_REPOSITORY`/`GITHUB_SHA`; other CI is not. Apply this to every traced process, workers and cron consumers included. Skip only if the repo has no deployment config to edit — and say so in your summary. Alternatively, pass the values at initialization: `git_repo`/`git_ref` (Python) or `gitRepo`/`gitRef` (TypeScript) — see the language references.
+
 ### 5. Add spans
 Wrap agent entrypoints, tool functions, and key orchestration steps (`@observe` / `observe()`), attaching the user/session context inferred in step 2. Prefer auto-instrumentation; add manual spans only where they add signal (see "What to instrument" in the reference).
 
